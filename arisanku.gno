@@ -152,8 +152,8 @@ func ClaimRound(cur realm) {
 
 	potSize := arisan.AmtPerRound * int64(len(arisan.Members))
 	b := banker.NewBanker(banker.BankerTypeRealmSend, cur)
-	arisankuAddr := chain.PackageAddress("gno.land/r/g1vvq0y874epwe4mwmje76mj4lcg7eka02x55gvj/arisanku")
-	b.SendCoins(arisankuAddr, winner, chain.Coins{chain.Coin{Denom: "ugnot", Amount: potSize}})
+	realmAddr := cur.Address()
+	b.SendCoins(realmAddr, winner, chain.Coins{chain.Coin{Denom: "ugnot", Amount: potSize}})
 
 	arisan.CurrentRound++
 	if arisan.CurrentRound > arisan.TotalRounds {
