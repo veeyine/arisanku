@@ -6,19 +6,19 @@ Arisan is a traditional Indonesian rotating savings and credit association (ROSC
 Traditional arisans suffer from default risk: members who collect early in the cycle may stop paying in subsequent rounds. **ArisanKu** solves this entirely with a **prepaid model**: all rounds are fully prepaid upfront during joining (`amtPerRound * totalRounds`), eliminating mid-cycle defaults and ensuring 100% solvency and trust.
 
 ## How It Works
-1. **NewArisan(amtPerRound, totalRounds)**: Creator initializes the Arisan circle specifying the contribution amount per round and total rounds.
-2. **JoinArisan()**: Members join by depositing the exact total required amount upfront (`amtPerRound * totalRounds`).
-3. **StartArisan()**: Creator starts the circle once all members have joined, locking in the rotation schedule (join order).
-4. **ClaimRound(cur realm)**: The scheduled winner (or creator) claims the pot (`amtPerRound * len(members)`) each round.
+1. **NewArisan(cur, amtPerRound, totalRounds)**: Creator initializes the Arisan circle specifying the contribution amount per round and total rounds.
+2. **JoinArisan(cur)**: Members join by depositing the exact total required amount upfront (`amtPerRound * totalRounds`).
+3. **StartArisan(cur)**: Creator starts the circle once all members have joined, locking in the rotation schedule (join order).
+4. **ClaimRound(cur)**: The scheduled winner (or creator) claims the pot (`amtPerRound * len(members)`) each round.
 5. **Render(path)**: Renders the current state, member list, and rotation schedule.
 
 ## Functions Table
 
 | Function | Parameters | Description |
 |---|---|---|
-| `NewArisan` | `amtPerRound int64`, `totalRounds int` | Initializes a new prepaid arisan circle (creator only). |
-| `JoinArisan` | None (value attached) | Joins the active arisan by depositing `amtPerRound * totalRounds`. |
-| `StartArisan` | None | Locks member list, assigns random rotation schedule, and starts round 1. |
+| `NewArisan` | `cur realm`, `amtPerRound int64`, `totalRounds int` | Initializes a new prepaid arisan circle (creator only). |
+| `JoinArisan` | `cur realm` (value attached) | Joins the active arisan by depositing `amtPerRound * totalRounds`. |
+| `StartArisan` | `cur realm` | Locks member list, assigns random rotation schedule, and starts round 1. |
 | `ClaimRound` | `cur realm` | Disburses the round pot (`amtPerRound * members`) to the scheduled winner or creator. |
 | `Render` | `path string` | Returns Markdown representation of the arisan status and schedule. |
 
@@ -35,7 +35,7 @@ GNOROOT=~/.gno/gno-src ~/.gno/bin/gno test .
 
 ```bash
 gnokey maketx addpkg \
-  -pkgpath gno.land/r/g1vvq0y874epwe4mwmje76mj4lcg7eka02x55gvj/arisanku \
+  -pkgpath gno.land/r/g1vvq0y874epwe4mwmje76mj4lcg7eka02x55gvj/arisanku2 \
   -pkgdir . \
   -gas-fee 1000000ugnot \
   -gas-wanted 100000000 \
@@ -47,11 +47,16 @@ gnokey maketx addpkg \
 ```
 
 ## Demo Steps
-1. **Create**: Creator calls `NewArisan(1000000, 2)` for a 2-round arisan with 1,000,000 ugnot per round.
-2. **Join**: 2 members call `JoinArisan()` with 2,000,000 ugnot each deposited upfront.
-3. **Start**: Creator calls `StartArisan()` to lock rotations and begin Round 1.
+1. **Create**: Creator calls `NewArisan(cur, 1000000, 2)` for a 2-round arisan with 1,000,000 ugnot per round.
+2. **Join**: 2 members call `JoinArisan(cur)` with 2,000,000 ugnot each deposited upfront.
+3. **Start**: Creator calls `StartArisan(cur)` to lock rotations and begin Round 1.
 4. **Claim x2**: Scheduled winners (or creator) call `ClaimRound` for Round 1 and Round 2 respectively until completion.
 
 ## Status & Notes
-- **Status**: Tests pass successfully (`gno test .`), deployment pending faucet funding.
+- **Status**: Deployed and live-smoke-tested on Onyx testnet (`onyx-1`), 11 Dec 2026.
+- **Live realm**: https://onyx.testnets.gno.land/r/g1vvq0y874epwe4mwmje76mj4lcg7eka02x55gvj/arisanku2
+- **Realm path**: `gno.land/r/g1vvq0y874epwe4mwmje76mj4lcg7eka02x55gvj/arisanku2`
+- **Deploy tx**: `+WL6tk+1WA/bMYVwcScPvF4AhCaDNPboTHLdqZ0WojE=` at height 1770544.
+- **Live smoke**: NewArisan(1000000, 2) -> Join x2 (2,000,000 ugnot each) -> Start -> Claim x2 -> Render shows **Completed**.
+- Note: an earlier `arisanku` (v1) deployment is superseded; its functions lacked the crossing `cur realm` parameter and cannot be called via MsgCall. Use `arisanku2`.
 - **Note**: Built for the Gnome Tavern Hackathon, AI-assisted.

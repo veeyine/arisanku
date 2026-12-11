@@ -1,4 +1,4 @@
-// PKGPATH: gno.land/r/g1vvq0y874epwe4mwmje76mj4lcg7eka02x55gvj/arisanku_test/main
+// PKGPATH: gno.land/r/g1vvq0y874epwe4mwmje76mj4lcg7eka02x55gvj/arisanku2_test/main
 package main
 
 import (
@@ -6,24 +6,24 @@ import (
 	"chain/banker"
 	"chain/runtime/unsafe"
 	"testing"
-	"gno.land/r/g1vvq0y874epwe4mwmje76mj4lcg7eka02x55gvj/arisanku"
+	"gno.land/r/g1vvq0y874epwe4mwmje76mj4lcg7eka02x55gvj/arisanku2"
 )
 
 func main(cur realm) {
 	creator := unsafe.OriginCaller()
 	member2Addr := address("g1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq")
-	realmAddr := chain.PackageAddress("gno.land/r/g1vvq0y874epwe4mwmje76mj4lcg7eka02x55gvj/arisanku")
+	realmAddr := chain.PackageAddress("gno.land/r/g1vvq0y874epwe4mwmje76mj4lcg7eka02x55gvj/arisanku2")
 
 	println("=== 1. Create Arisan ===")
-	arisanku.NewArisan(1000, 2)
-	println(arisanku.Render(""))
+	arisanku2.NewArisan(cross(cur), 1000, 2)
+	println(arisanku2.Render(""))
 
 	println("=== 2. Insufficient Deposit Test ===")
 	testing.IssueCoins(creator, chain.Coins{{Denom: "ugnot", Amount: 500}})
 	testing.SetOriginCaller(creator)
 	testing.SetOriginSend(chain.Coins{{Denom: "ugnot", Amount: 500}})
 	if r := revive(func() {
-		arisanku.JoinArisan()
+		arisanku2.JoinArisan(cross(cur))
 	}); r != nil {
 		println("Caught expected panic:", r)
 	}
@@ -33,29 +33,29 @@ func main(cur realm) {
 	testing.SetOriginCaller(creator)
 	testing.SetOriginSend(chain.Coins{{Denom: "ugnot", Amount: 2000}})
 	banker.NewBanker(banker.BankerTypeRealmSend, cur).SendCoins(creator, realmAddr, chain.Coins{{Denom: "ugnot", Amount: 2000}})
-	arisanku.JoinArisan()
+	arisanku2.JoinArisan(cross(cur))
 
 	println("=== 3b. Join Arisan (Member 2) ===")
 	testing.IssueCoins(member2Addr, chain.Coins{{Denom: "ugnot", Amount: 2000}})
 	testing.SetOriginCaller(member2Addr)
 	testing.SetOriginSend(chain.Coins{{Denom: "ugnot", Amount: 2000}})
 	banker.NewBanker(banker.BankerTypeRealmSend, cur).SendCoins(member2Addr, realmAddr, chain.Coins{{Denom: "ugnot", Amount: 2000}})
-	arisanku.JoinArisan()
+	arisanku2.JoinArisan(cross(cur))
 
 	println("=== 4. Start Arisan ===")
 	testing.SetOriginCaller(creator)
-	arisanku.StartArisan()
-	println(arisanku.Render(""))
+	arisanku2.StartArisan(cross(cur))
+	println(arisanku2.Render(""))
 
 	println("=== 5. Claim Round 1 ===")
 	testing.SetOriginCaller(creator)
-	arisanku.ClaimRound(cross(cur))
-	println(arisanku.Render(""))
+	arisanku2.ClaimRound(cross(cur))
+	println(arisanku2.Render(""))
 
 	println("=== 6. Claim Round 2 ===")
 	testing.SetOriginCaller(member2Addr)
-	arisanku.ClaimRound(cross(cur))
-	println(arisanku.Render(""))
+	arisanku2.ClaimRound(cross(cur))
+	println(arisanku2.Render(""))
 }
 
 // Output:

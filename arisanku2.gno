@@ -1,4 +1,4 @@
-package arisanku
+package arisanku2
 
 import (
 	"chain"
@@ -73,7 +73,7 @@ func (sb *stringBuilder) String() string {
 	return sb.s
 }
 
-func NewArisan(amtPerRound int64, totalRounds int) {
+func NewArisan(cur realm, amtPerRound int64, totalRounds int) {
 	caller := unsafe.OriginCaller()
 	if amtPerRound <= 0 || totalRounds <= 0 {
 		panic("invalid arisan parameters")
@@ -93,7 +93,7 @@ func NewArisan(amtPerRound int64, totalRounds int) {
 	}
 }
 
-func JoinArisan() {
+func JoinArisan(cur realm) {
 	if arisan.CurrentRound != 0 {
 		panic("arisan is not in registration phase")
 	}
@@ -116,7 +116,7 @@ func JoinArisan() {
 	arisan.Members = append(arisan.Members, caller)
 }
 
-func StartArisan() {
+func StartArisan(cur realm) {
 	caller := unsafe.OriginCaller()
 	if caller != arisan.Creator {
 		panic("only creator can start arisan")
